@@ -1,0 +1,9 @@
+2027 Greet — full source and production bundle
+
+This archive includes the complete project source, MIT license, npm lockfile, CI/dependency-update workflows, deployment configuration, scripts, documentation, and built single-file site at dist/index.html.
+
+To develop: install Node.js 22, extract this archive, run npm ci, then npm run dev.
+To verify: run npm run check and npm audit --audit-level=high.
+To rebuild the deployable site: run npm run build.
+
+For static hosting, publish the dist/ directory. The prebuilt dist/index.html is ready to upload as-is.

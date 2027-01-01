@@ -1,12 +1,16 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "2027-greet",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run build && npm test",
+    "test": "node scripts/smoke-test.mjs",
+    "package:production": "npm run build && npm test && node scripts/package-production.mjs"
   },
   "dependencies": {
     "@fontsource/jost": "^6.0.1",
@@ -23,7 +27,7 @@
     "@vitejs/plugin-react": "5.1.1",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
-    "vite": "7.3.7",
+    "vite": "^7.3.8",
     "vite-plugin-singlefile": "2.3.0"
   }
 }

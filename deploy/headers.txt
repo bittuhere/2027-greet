@@ -1,0 +1,8 @@
+Recommended HTTP response headers for the hosted index.html:
+
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Cross-Origin-Opener-Policy: same-origin
+
+Do not apply a strict Content-Security-Policy without first allowing the inline JavaScript and CSS: Vite's production build embeds both into index.html. For stronger CSP, add a build-time nonce/hash-based policy and verify it against the generated bundle.
