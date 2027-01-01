@@ -1,0 +1,893 @@
+@import "tailwindcss";
+
+/* Self-hosted woff2, subset to the glyphs this page uses (keeps the single-file build small).
+   Bodoni 700: digits + capitals. Bodoni italic: ASCII. Pinyon Script: the letters of the signature. */
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/bodoni-700-caps.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/bodoni-500-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/jost/files/jost-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pinyon Script";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/pinyon-anurag.woff2") format("woff2");
+}
+
+@theme {
+  --font-display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  --font-ui: "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --font-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
+  --color-ink: #050716;
+  --color-night: #0a0e2a;
+  --color-gold: #f7d488;
+  --color-champagne: #fff1cf;
+  --color-amber: #e2a64f;
+  --color-ivory: #fbf3e1;
+}
+
+:root {
+  --top-h: 60px;
+  --sky-h: clamp(84px, 18vh, 210px);
+  --water-h: clamp(68px, 10vh, 104px);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (min-width: 768px) {
+  :root {
+    --top-h: 72px;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ───────────────────────── Scene ───────────────────────── */
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sky {
+  position: absolute;
+  inset: 0 0 var(--water-h) 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #04061a 0%, #0a0f30 38%, #1c1850 66%, #40225a 86%, #6e3358 100%);
+}
+.sky-img {
+  position: absolute;
+  left: -3%;
+  top: -3%;
+  width: 106%;
+  max-width: none;
+  height: 106%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0;
+  animation: sky-in 2.6s ease 0.05s forwards;
+}
+.sky-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 22, 0.78) 0%,
+    rgba(5, 7, 26, 0.56) 42%,
+    rgba(12, 8, 32, 0.3) 78%,
+    rgba(24, 10, 26, 0.16) 100%
+  );
+}
+.stars {
+  position: absolute;
+  left: -2%;
+  top: -2%;
+  width: 104%;
+  height: 80%;
+}
+.stars-a {
+  animation: twinkle 3.7s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+.stars-b {
+  animation: twinkle 5.9s ease-in-out -2.4s infinite alternate;
+  will-change: opacity;
+}
+.moon {
+  position: absolute;
+  top: clamp(64px, 11vh, 124px);
+  right: clamp(16px, 9vw, 150px);
+  width: clamp(48px, 7vw, 100px);
+  aspect-ratio: 1;
+}
+.moon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  animation: fade-in 2.4s ease 0.4s forwards;
+}
+.shoot {
+  position: absolute;
+  top: 9%;
+  left: 68%;
+  width: 150px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95));
+  opacity: 0;
+  animation: shoot 13s linear 7s infinite;
+}
+.shoot-2 {
+  top: 22%;
+  left: 34%;
+  width: 110px;
+  animation-duration: 19s;
+  animation-delay: 15s;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse max(44%, 280px) 40% at 50% 42%,
+    rgba(5, 7, 22, 0.58),
+    rgba(5, 7, 22, 0.3) 55%,
+    transparent 80%
+  );
+}
+
+/* ───────────────────────── Ground ───────────────────────── */
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  pointer-events: none;
+  animation: ground-in 1.9s var(--ease-out) both;
+}
+.skyline {
+  position: relative;
+  height: var(--sky-h);
+}
+.city {
+  position: absolute;
+  left: -32px;
+  bottom: 0;
+  width: calc(100% + 64px);
+  height: 100%;
+  display: block;
+}
+.haze {
+  position: absolute;
+  inset: 30% 0 0 0;
+  background: linear-gradient(180deg, transparent, rgba(150, 84, 96, 0.2) 70%, rgba(190, 110, 90, 0.26));
+}
+.win-flicker {
+  animation: flicker 11s steps(1) infinite;
+}
+.beacon {
+  animation: beacon 2.6s steps(1) infinite;
+}
+.water {
+  position: relative;
+  height: var(--water-h);
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b0d25 0%, #050612 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 214, 150, 0.22);
+}
+.water::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(226, 150, 90, 0.2), transparent 55%);
+}
+.city-reflect {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--sky-h);
+  transform: translateY(calc(var(--sky-h) * 0.85)) scaleY(-0.85);
+  transform-origin: 50% 0;
+  opacity: 0.34;
+}
+.water::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 6, 18, 0.55) 70%, rgba(5, 6, 18, 0.85) 100%);
+}
+.reflection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.62;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 100%);
+}
+.ripples {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ───────────────────────── Top bar ───────────────────────── */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--top-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 clamp(14px, 3vw, 36px);
+  padding-top: env(safe-area-inset-top);
+  pointer-events: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-name,
+.brand-sub,
+.cd-label {
+  white-space: nowrap;
+}
+.brand-name {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-champagne);
+}
+.brand-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(251, 243, 225, 0.62);
+}
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.cd-label {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 243, 225, 0.66);
+}
+.cd-cells {
+  display: flex;
+  gap: clamp(8px, 1.4vw, 14px);
+}
+.cd-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.cd-num {
+  font-size: clamp(0.98rem, 1.6vw, 1.22rem);
+  font-weight: 500;
+  color: var(--color-champagne);
+}
+.cd-unit {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(247, 212, 136, 0.78);
+}
+.cd-here {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-champagne);
+}
+.cd-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 10px 2px rgba(247, 212, 136, 0.7);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+
+/* ───────────────────────── Greeting ───────────────────────── */
+.stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top-h);
+  bottom: calc(var(--sky-h) + var(--water-h));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+}
+.kicker {
+  margin: 0;
+  font-size: clamp(0.66rem, 1.15vw, 0.82rem);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  text-shadow: 0 1px 10px rgba(5, 7, 22, 0.9);
+}
+.to-name {
+  color: var(--color-champagne);
+}
+.ornament {
+  display: block;
+  margin: min(1.2vh, 10px) auto min(1.6vh, 14px);
+  width: clamp(120px, 16vw, 180px);
+  height: auto;
+}
+.headline {
+  margin: 0;
+  font-weight: inherit;
+}
+.headline-line {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: min(11.2vw, 9.2vh, 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  color: var(--color-ivory);
+  text-shadow: 0 2px 24px rgba(5, 7, 22, 0.75);
+}
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.55em, 0) rotate(7deg);
+  transform-origin: 50% 100%;
+}
+.play .letter {
+  animation: letter-in 0.85s var(--ease-out) both;
+  animation-delay: calc(1.95s + var(--i) * 48ms);
+}
+.year-wrap {
+  position: relative;
+  display: block;
+  width: min(80vw, 70vh, 760px);
+  margin: min(0.8vh, 6px) auto 0;
+}
+.year-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18% -8%;
+  background: radial-gradient(ellipse at center, rgba(247, 190, 104, 0.26), rgba(247, 190, 104, 0.08) 45%, transparent 70%);
+  opacity: 0;
+}
+.play .year-wrap::before {
+  animation: fade-in 1.6s ease 3.3s forwards;
+}
+.year-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.year-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 300px;
+}
+.year-digit {
+  fill-opacity: 0;
+  stroke-dasharray: 0 1200;
+}
+.play .year-digit {
+  animation:
+    stroke-draw 2s cubic-bezier(0.45, 0, 0.2, 1) forwards,
+    fill-in 1.2s ease forwards;
+  animation-delay: calc(2.55s + var(--i) * 0.14s), calc(3.45s + var(--i) * 0.14s);
+}
+.greet {
+  margin: min(1.6vh, 12px) 0 0;
+  height: 1.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(0.98rem, 1.9vw, 1.3rem);
+  color: var(--color-champagne);
+  text-shadow: 0 1px 12px rgba(5, 7, 22, 0.9);
+}
+.greet-lang {
+  font-size: 0.62em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(247, 212, 136, 0.86);
+  min-width: 6.5em;
+  text-align: right;
+}
+.greet-rule {
+  width: 1px;
+  height: 1em;
+  background: rgba(247, 212, 136, 0.45);
+}
+.greet-text {
+  min-width: 11em;
+  text-align: left;
+  white-space: nowrap;
+}
+.greet-swap {
+  display: inline-block;
+  animation: swap-in 0.6s var(--ease-out) both;
+}
+.message {
+  margin: min(1.4vh, 12px) auto 0;
+  max-width: 46ch;
+  font-size: clamp(0.9rem, 1.45vw, 1.06rem);
+  line-height: 1.55;
+  color: rgba(251, 243, 225, 0.86);
+  text-shadow: 0 1px 12px rgba(5, 7, 22, 0.95);
+  text-wrap: balance;
+}
+.signoff {
+  margin-top: min(1vh, 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.signoff-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(247, 212, 136, 0.86);
+  padding-top: 0.6em;
+}
+.sig-svg {
+  display: block;
+  width: min(50vw, 27vh, 250px);
+  height: auto;
+  overflow: visible;
+}
+.sig-text {
+  font-family: var(--font-script);
+  font-size: 118px;
+  fill: var(--color-champagne);
+  stroke: var(--color-champagne);
+  stroke-width: 0.9;
+  fill-opacity: 0;
+  stroke-dasharray: 0 640;
+}
+.play .sig-text {
+  animation:
+    sig-draw 1.7s cubic-bezier(0.45, 0, 0.2, 1) 4.9s forwards,
+    fill-in 0.9s ease 5.7s forwards;
+}
+.flourish {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.play .flourish {
+  animation: dash-in 1s var(--ease-out) 6.2s forwards;
+}
+
+/* Generic reveal */
+.reveal {
+  opacity: 0;
+}
+.play .reveal {
+  animation: rise 1s var(--ease-out) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Reduced motion / static presentation */
+.still .reveal,
+.still .letter {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+.still .year-digit,
+.still .sig-text {
+  fill-opacity: 1;
+  stroke-dasharray: none;
+  animation: none;
+}
+.still .flourish {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+.still .year-wrap::before {
+  opacity: 1;
+  animation: none;
+}
+
+/* ───────────────────────── Controls ───────────────────────── */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(calc((var(--water-h) - 44px) / 2), env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.control-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.ctl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 212, 136, 0.28);
+  background: rgba(8, 10, 28, 0.82);
+  color: var(--color-champagne);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s var(--ease-out);
+}
+.ctl:hover {
+  border-color: rgba(247, 212, 136, 0.8);
+  background: rgba(20, 22, 52, 0.94);
+}
+.ctl:active {
+  transform: scale(0.94);
+}
+.ctl[aria-pressed="true"] {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+.ctl-primary {
+  width: auto;
+  gap: 8px;
+  padding: 0 18px 0 14px;
+  border-color: transparent;
+  background: linear-gradient(180deg, #fbe2a4 0%, #e7ad55 100%);
+  color: #1c1204;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 22px -6px rgba(231, 173, 85, 0.75);
+}
+.ctl-primary:hover {
+  border-color: transparent;
+  background: linear-gradient(180deg, #fff0c6 0%, #f0bb63 100%);
+}
+.ctl:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+.label-long {
+  display: none;
+}
+@media (min-width: 560px) {
+  .label-long {
+    display: inline;
+  }
+  .label-short {
+    display: none;
+  }
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--water-h) + 12px);
+  z-index: 35;
+  transform: translate3d(-50%, 8px, 0);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 212, 136, 0.3);
+  background: rgba(8, 10, 28, 0.88);
+  color: var(--color-champagne);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s var(--ease-out);
+}
+.hint.on {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* ───────────────────────── Short viewports ───────────────────────── */
+@media (max-height: 540px) {
+  .message,
+  .brand-sub,
+  .ornament {
+    display: none;
+  }
+  .year-wrap {
+    width: min(70vw, 56vh);
+  }
+  .sig-svg {
+    width: min(40vw, 24vh);
+  }
+  .kicker {
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 640px) {
+  /* keep the moon clear of the greeting on narrow screens: low, over the rooftops */
+  .moon {
+    top: auto;
+    bottom: calc(var(--sky-h) * 0.62);
+    right: 4%;
+    width: 46px;
+  }
+  .scrim {
+    background: radial-gradient(ellipse 90% 40% at 50% 42%, rgba(5, 7, 22, 0.62), rgba(5, 7, 22, 0.34) 60%, transparent 85%);
+  }
+}
+@media (max-width: 400px) {
+  .brand-sub {
+    display: none;
+  }
+  .greet-lang {
+    min-width: 5.6em;
+  }
+  .greet-text {
+    min-width: 10.2em;
+  }
+  .cd-label {
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (max-width: 350px) {
+  .control-row {
+    gap: 4px;
+  }
+  .ctl-primary {
+    padding: 0 12px 0 10px;
+    gap: 6px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* ───────────────────────── Keyframes ───────────────────────── */
+@keyframes sky-in {
+  to {
+    opacity: 0.86;
+  }
+}
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(154.5deg) scaleX(0.3);
+  }
+  1% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0;
+    transform: translate3d(-440px, 210px, 0) rotate(154.5deg) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-440px, 210px, 0) rotate(154.5deg) scaleX(1);
+  }
+}
+@keyframes ground-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 38px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flicker {
+  0% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.2;
+  }
+  47% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 0.45;
+  }
+  88% {
+    opacity: 1;
+  }
+}
+@keyframes beacon {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.12;
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes letter-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stroke-draw {
+  to {
+    stroke-dasharray: 1200 0;
+  }
+}
+@keyframes sig-draw {
+  to {
+    stroke-dasharray: 640 0;
+  }
+}
+@keyframes fill-in {
+  to {
+    fill-opacity: 1;
+  }
+}
+@keyframes dash-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.5em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stars-a,
+  .stars-b,
+  .win-flicker,
+  .beacon,
+  .cd-dot,
+  .ground,
+  .greet-swap {
+    animation: none;
+  }
+  .shoot {
+    display: none;
+  }
+  .sky-img {
+    animation: none;
+    opacity: 0.86;
+  }
+  .moon svg {
+    animation: none;
+    opacity: 1;
+  }
+}
