@@ -30,7 +30,11 @@ npm audit --audit-level=high
 
 Run `npm ci && npm run build` and publish the contents of `dist/` to any static host. The output is self-contained; no application server or environment secrets are required. Configure the host to serve `index.html` for the site root. Set a custom domain and HTTPS at the hosting provider if desired.
 
-The GitHub Actions workflow in `.github/workflows/ci.yml` verifies pull requests and pushes to `main` or `master`. It installs from the lockfile, type-checks, builds, and fails on high or critical dependency advisories. Dependabot keeps npm packages and GitHub Actions updated.
+The GitHub Actions workflow in `.github/workflows/ci.yml` verifies pull requests and pushes to `main` or `master`. It installs from the lockfile, type-checks, builds, smoke-tests, and fails on high or critical dependency advisories. Dependabot keeps npm packages and GitHub Actions updated.
+
+### GitHub Pages
+
+`.github/workflows/deploy-pages.yml` builds and deploys the `main` branch to GitHub Pages. In repository **Settings → Pages → Build and deployment**, choose **GitHub Actions** as the source. Then push to `main` or run **Deploy GitHub Pages** from the Actions tab. The Vite base path is configured for the `/2027-greet/` project-site URL.
 
 ## License
 
@@ -41,3 +45,4 @@ This project is distributed under the MIT License. See [LICENSE](LICENSE).
 - Audio requires an explicit user interaction and may be blocked by browser autoplay policy until then.
 - The page respects the operating system's reduced-motion preference.
 - There are no backend services, analytics, or required secrets.
+

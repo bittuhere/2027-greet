@@ -10,6 +10,8 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages serves project sites below /<repository>/; other static hosts use the root.
+  base: process.env.GITHUB_PAGES === "true" ? "/2027-greet/" : "/",
   plugins: [react(), tailwindcss(), viteSingleFile()],
   resolve: {
     alias: {
@@ -17,3 +19,4 @@ export default defineConfig({
     },
   },
 });
+
